@@ -42,7 +42,7 @@ function App() {
 
   function completeTask(id) { 
     setTasks((currentTasks) =>
-   currentTasks.map((task) => {
+    currentTasks.map((task) => {
     if (task.id === id) {
       return { ...task, status: "Completed" };
     }
@@ -59,6 +59,7 @@ function App() {
             <h3>{props.title}</h3>
             <p>Status: {props.status}</p>
             <button onClick={() => completeTask(props.id)}>Complete {props.title} </button>
+            <button onClick={() => deleteTask(props.id)}>Delete</button>
           </div>
 
         );
@@ -68,12 +69,40 @@ function App() {
     event.preventDefault() ; 
     console.log(`Task name:  ${taskName}  , Task ID: ${taskID}, Task Status: ${taskStatus}`); 
   }
-  
+  //this is the delete function 
+  async function deleteTask(id)  { 
+    //test errors 
+    console.log(`the id that just got clicked ${id}`)
+    //end of tests
+    //code goes here
+    try { 
+      const response = await fetch( 
+        `http://localhost:3000/api/tasks/${id}`, 
+        { 
+          method: "DELETE"
+        }
+      );  //fetch method 
+      if (!response.ok) { 
+          throw new Error( " Failed to delete task"); 
+      }
+      setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id)); 
+
+    } //end of try 
+    //catch 
+    catch (error) { 
+      console.error(error); 
+    }
+    
+  } 
+  //end of delete function 
+
+  //when we go home, i will ask more about how the inside of this function work
+  //i can understand it but i need a deeper understanding. 
   async function addTask( event ) { 
     event.preventDefault(); 
     //id,title, description, category, priority, status, assignedTo, dueDate
     const newTask = { 
-      id: taskID, 
+      id: parseInt(taskID), 
       title: taskName, 
       description: "none", 
       category: "none", 
